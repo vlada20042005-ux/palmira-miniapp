@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний розыгрыш · Palmira Art Hotel × Московский театр мюзикла</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Montserrat:wght@400..900&display=swap" rel="stylesheet">
+<style>
+  /* ───── ПАЛИТРА (можно менять) ───── */
+  :root {
+    --navy: #151c2e;
+    --navy-2: #1d2740;
+    --burgundy: #7c1f2c;
+    --burgundy-2: #962a37;
+    --green: #2e5043;
+    --gold: #c9a35a;
+    --gold-2: #e2c88e;
+    --cream: #efe3c8;
+    --cream-2: #e3d3b0;
+    --ink: #1a1f2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Montserrat", system-ui, sans-serif;
+    color: var(--cream);
+    background: radial-gradient(110% 55% at 50% 18%, var(--navy-2), var(--navy) 70%);
+    background-color: var(--navy);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* зерно бумаги / печати */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: .14; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  #snow, #confetti { position: fixed; inset: 0; pointer-events: none; }
+  #snow { z-index: 5; } #confetti { z-index: 6; }
+
+  .app { position: relative; z-index: 2; max-width: 440px; margin: 0 auto; padding: 0 0 40px; }
+
+  /* ───── СЦЕНА ───── */
+  .hero { display: block; width: 100%; height: auto; }
+  .checker {
+    height: 12px; margin-top: -1px;
+    background: repeating-conic-gradient(var(--cream) 0 25%, var(--navy) 0 50%) 0 0 / 24px 24px;
+    border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold);
+  }
+
+  .prize { text-align: center; padding: 26px 24px 0; }
+  .kicker {
+    font: 600 10px "Montserrat", sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--gold);
+  }
+  .prize-badge {
+    position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 10px 26px;
+    background: var(--burgundy); color: var(--cream);
+    font: 800 13px "Montserrat", sans-serif; letter-spacing: .3em; text-transform: uppercase;
+    box-shadow: inset 0 0 0 1px var(--burgundy), inset 0 0 0 2.5px var(--gold);
+    -webkit-mask: radial-gradient(circle 8px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 8px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+  }
+  .prize-badge span { color: var(--gold); font-size: 11px; letter-spacing: 0; }
+  .prize-title { margin-top: 14px; font: 500 21px/1.3 "Lora", serif; color: var(--cream); letter-spacing: .01em; }
+  .prize-title em { display: block; margin-top: 2px; font: italic 600 27px/1.25 "Lora", serif; color: var(--gold-2); letter-spacing: 0; }
+  .rule { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 18px auto 0; color: var(--gold); width: 70%; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .rule::after { transform: scaleX(-1); }
+  .lead { margin: 16px 28px 0; text-align: center; font: 400 14px/1.6 "Lora", serif; color: rgba(239, 227, 200, .78); }
+
+  /* ───── АНКЕТА: карточка-бумага ───── */
+  .card {
+    position: relative; margin: 26px 18px 0; padding: 30px 24px 26px; color: var(--ink);
+    background: var(--cream);
+    border-radius: 4px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+  }
+  .card::before { /* двойная золотая рамка */
+    content: ""; position: absolute; inset: 7px; border: 1px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -5px; pointer-events: none;
+  }
+  .corner { position: absolute; width: 34px; height: 34px; pointer-events: none; }
+  .corner.tl { top: 7px; left: 7px; } .corner.tr { top: 7px; right: 7px; transform: scaleX(-1); }
+  .corner.bl { bottom: 7px; left: 7px; transform: scaleY(-1); } .corner.br { bottom: 7px; right: 7px; transform: scale(-1); }
+  .card-title { text-align: center; font: italic 600 20px "Lora", serif; color: var(--burgundy); }
+  .card-sub { text-align: center; font: 600 9px "Montserrat", sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--green); margin-top: 6px; }
+
+  .field { margin-top: 22px; }
+  .lbl { display: block; font: 700 9.5px "Montserrat", sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--burgundy); }
+  .input {
+    width: 100%; margin-top: 6px; padding: 8px 2px 9px; font: 500 18px "Lora", serif; color: var(--ink);
+    background: transparent; border: 0; border-bottom: 1.5px solid rgba(26,31,46,.55); border-radius: 0; outline: none;
+  }
+  .input::placeholder { color: rgba(26,31,46,.35); font-style: italic; }
+  .input:focus { border-bottom-color: var(--burgundy); }
+  .row { display: flex; gap: 10px; align-items: flex-end; }
+  .row .input { flex: 1; min-width: 0; }
+  .ghost {
+    flex: none; margin-bottom: 4px; padding: 7px 10px; border: 1px solid var(--green); border-radius: 2px; background: transparent;
+    font: 700 9px "Montserrat", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--green); cursor: pointer;
+  }
+  .consent { display: flex; gap: 12px; margin-top: 24px; font: 400 12.5px/1.5 "Lora", serif; color: rgba(26,31,46,.8); cursor: pointer; }
+  .consent input {
+    appearance: none; -webkit-appearance: none; flex: none; width: 20px; height: 20px; margin-top: 1px;
+    border: 1.5px solid var(--burgundy); border-radius: 2px; display: grid; place-items: center; background: transparent; cursor: pointer;
+  }
+  .consent input:checked { background: var(--burgundy); }
+  .consent input:checked::after { content: "✦"; color: var(--cream); font-size: 12px; line-height: 1; }
+  .consent a { color: var(--burgundy); }
+
+  .primary {
+    position: relative; width: 100%; margin-top: 26px; padding: 17px 16px; border: 0; border-radius: 2px; cursor: pointer;
+    background: var(--burgundy); color: var(--cream);
+    font: 700 12.5px "Montserrat", sans-serif; letter-spacing: .26em; text-transform: uppercase;
+    box-shadow: inset 0 0 0 1px var(--burgundy), inset 0 0 0 3px var(--gold), 0 8px 18px rgba(124,31,44,.35);
+  }
+  .primary:active { transform: translateY(1px); }
+  .primary:disabled { opacity: .65; }
+  .error { min-height: 18px; margin-top: 12px; text-align: center; font: italic 13px "Lora", serif; color: var(--burgundy); }
+
+  /* ───── БИЛЕТ ───── */
+  #ticketScreen { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 12px 10px 22px; }
+  .ticket { display: block; width: 100%; max-width: 420px; max-height: calc(100vh - 34px); margin: 0 auto; overflow: visible; animation: enter 1s cubic-bezier(.2, 1.25, .4, 1) both; }
+  @keyframes enter { from { transform: translateY(70px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  #stub { transform-box: view-box; transform-origin: 346px 170px; transition: transform 1.2s cubic-bezier(.3, 1.5, .5, 1); }
+  #stub.torn { transform: rotate(3.2deg); }
+  #perfLine { transition: opacity .4s; }
+  #stub.torn #perfLine { opacity: 0; }
+  .demo { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; z-index: 10; font-size: 10px; color: rgba(239,227,200,.45); }
+
+  @media (prefers-reduced-motion: reduce) { .ticket { animation: none; } #stub { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<main class="app">
+  <!-- ЭКРАН 1 -->
+  <section id="formScreen">
+    <svg class="hero" id="hero" viewBox="0 0 360 344" aria-hidden="true">
+      <!-- нити с бусинами -->
+      <g stroke="#c9a35a" stroke-width=".8" fill="#c9a35a">
+        <line x1="22" y1="0" x2="22" y2="96"/><circle cx="22" cy="100" r="4"/>
+        <line x1="38" y1="0" x2="38" y2="58"/><circle cx="38" cy="61" r="2.6"/>
+        <line x1="338" y1="0" x2="338" y2="70"/><circle cx="338" cy="74" r="4"/>
+        <line x1="322" y1="0" x2="322" y2="40"/><circle cx="322" cy="43" r="2.6"/>
+      </g>
+      <!-- колесо справа -->
+      <g transform="translate(338 128)" stroke="#c9a35a" stroke-width=".8">
+        <circle r="23" fill="#7c1f2c"/>
+        <path d="M0 0 L0 -23 A23 23 0 0 1 23 0 Z M0 0 L0 23 A23 23 0 0 1 -23 0 Z" fill="#2e5043"/>
+        <g id="spokes"></g>
+        <circle r="6" fill="#151c2e"/>
+      </g>
+      <!-- зелёная арка слева -->
+      <path d="M2 344 V196 A17 17 0 0 1 36 196 V344 Z" fill="#2e5043" stroke="#c9a35a" stroke-width=".8"/>
+      <path d="M9 344 V200 A10 10 0 0 1 29 200 V344 Z" fill="#151c2e" stroke="#c9a35a" stroke-width=".6"/>
+      <circle cx="19" cy="232" r="5" fill="#7c1f2c" stroke="#c9a35a" stroke-width=".8"/>
+      <line x1="19" y1="198" x2="19" y2="227" stroke="#c9a35a" stroke-width=".6"/>
+
+      <!-- большая арка -->
+      <path d="M40 344 V190 A140 140 0 0 1 320 190 V344 Z" fill="#7c1f2c" stroke="#c9a35a" stroke-width="1.2"/>
+      <path d="M44 190 A136 136 0 0 1 316 190" fill="none" stroke="#c9a35a" stroke-width=".5" opacity=".7"/>
+      <path id="perimArc" d="M48.5 190 A131.5 131.5 0 0 1 311.5 190" fill="none"/>
+      <g fill="#e2c88e" font-family="Montserrat, sans-serif" font-weight="700" font-size="7.4" letter-spacing="1.5"><text dy="5.4" text-anchor="end"><textPath href="#perimArc" startOffset="198">PALMIRA ART HOTEL</textPath></text><text dy="5.4" text-anchor="middle" letter-spacing="0"><textPath href="#perimArc" startOffset="206.6">×</textPath></text><text dy="5.4" text-anchor="start"><textPath href="#perimArc" startOffset="214.5">МОСКОВСКИЙ ТЕАТР МЮЗИКЛА</textPath></text></g>
+      <g id="fanTop"></g>
+      <path d="M58 190 A122 122 0 0 1 302 190" fill="none" stroke="#c9a35a" stroke-width=".8"/>
+      <!-- окно -->
+      <path d="M92 344 V190 A88 88 0 0 1 268 190 V344 Z" fill="#efe3c8" stroke="#c9a35a" stroke-width="1.6"/>
+      <path d="M99 344 V190 A81 81 0 0 1 261 190 V344" fill="none" stroke="#7c1f2c" stroke-width=".6" opacity=".45"/>
+
+      <!-- звезда -->
+      <path d="M180 8 L183.2 22.8 L198 26 L183.2 29.2 L180 44 L176.8 29.2 L162 26 L176.8 22.8 Z" fill="#c9a35a"/>
+      <g fill="#c9a35a"><circle cx="150" cy="22" r="1.4"/><circle cx="210" cy="30" r="1.4"/><circle cx="96" cy="64" r="1.6"/><circle cx="268" cy="58" r="1.6"/></g>
+
+      <!-- текст в окне -->
+      <g id="heroTitle"></g>
+      <g stroke="#c9a35a" stroke-width=".8"><line x1="132" y1="242" x2="170" y2="242"/><line x1="190" y1="242" x2="228" y2="242"/></g>
+      <path d="M180 237 L185 242 L180 247 L175 242 Z" fill="#c9a35a"/>
+      <text x="180" y="270" text-anchor="middle" fill="#1a1f2e" font-family="Lora, serif" font-style="italic" font-size="17">«Принцесса цирка»</text>
+
+      <!-- лестница -->
+      <g fill="#2e5043" stroke="#c9a35a" stroke-width=".6">
+        <rect x="150" y="306" width="60" height="12"/><rect x="138" y="318" width="84" height="13"/><rect x="124" y="331" width="112" height="13"/>
+      </g>
+
+      <!-- веера по углам -->
+      <g id="fanL"></g><g id="fanR"></g>
+    </svg>
+    <div class="checker"></div>
+
+    <div class="prize">
+      <div class="prize-badge"><span>★</span>Главный приз<span>★</span></div>
+      <p class="prize-title">Два билета на мюзикл<em>«Принцесса цирка»</em></p>
+      <div class="rule">✦</div>
+    </div>
+    <p class="lead">Говорят, после хорошего десерта случаются чудеса. Проверим?<br>С наступающим Новым годом!<br>Заполните анкету участника —<br>и победитель получит два билета на мюзикл «Принцесса цирка».</p>
+
+    <form class="card" id="form" novalidate>
+      <svg class="corner tl" viewBox="0 0 34 34"><path d="M0 0 H26 A26 26 0 0 1 0 26 Z" fill="none"/><g id="cornerFan"></g></svg>
+      <svg class="corner tr" viewBox="0 0 34 34"></svg>
+      <svg class="corner bl" viewBox="0 0 34 34"></svg>
+      <svg class="corner br" viewBox="0 0 34 34"></svg>
+
+      <p class="card-title">Анкета участника</p>
+      <p class="card-sub">новогодний розыгрыш</p>
+
+      <div class="field">
+        <label class="lbl" for="name">Ваше имя</label>
+        <input class="input" id="name" maxlength="60" autocomplete="given-name" placeholder="Анна">
+      </div>
+      <div class="field">
+        <label class="lbl" for="phone">Телефон</label>
+        <div class="row">
+          <input class="input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67">
+          <button class="ghost" type="button" id="tgPhone" hidden>Из Telegram</button>
+        </div>
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span id="consentText"></span>
+      </label>
+      <button class="primary" id="submit" type="submit">Получить билет</button>
+      <p class="error" id="error"></p>
+    </form>
+  </section>
+
+  <!-- ЭКРАН 2: вертикальный билет -->
+  <section id="ticketScreen">
+    <svg class="ticket" id="ticket" viewBox="-10 -16 380 746" aria-label="Билет участника">
+      <defs>
+        <clipPath id="stubClip"><path id="stubPath"/></clipPath>
+        <clipPath id="mainClip"><path id="mainPath"/></clipPath>
+        <path id="arcBig" d="M58 268 A140 104 0 0 1 302 268"/>
+      </defs>
+
+      <!-- основная часть -->
+      <g id="mainPart">
+        <use href="#mainPath" fill="#000" opacity=".35" transform="translate(0 6)" style="filter:blur(6px)"/>
+        <g clip-path="url(#mainClip)">
+          <rect y="160" width="360" height="560" fill="#efe3c8"/>
+          <g id="tRays"></g>
+          <circle cx="180" cy="444" r="110" fill="none" stroke="#c9a35a" stroke-width="2.4" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+          <rect x="12" y="194" width="336" height="514" fill="none" stroke="#151c2e" stroke-width=".9" opacity=".6"/>
+          <rect x="16" y="198" width="328" height="506" fill="none" stroke="#151c2e" stroke-width=".4" opacity=".5"/>
+          <g id="perfStarsV" fill="#7c1f2c" font-size="9" text-anchor="middle"></g>
+          <!-- нити с бусинами -->
+          <g stroke="#c9a35a" stroke-width=".8" fill="#c9a35a">
+            <line x1="36" y1="198" x2="36" y2="300"/><circle cx="36" cy="304" r="4"/>
+            <line x1="50" y1="198" x2="50" y2="256"/><circle cx="50" cy="259" r="2.6"/>
+            <line x1="324" y1="198" x2="324" y2="300"/><circle cx="324" cy="304" r="4"/>
+            <line x1="310" y1="198" x2="310" y2="256"/><circle cx="310" cy="259" r="2.6"/>
+          </g>
+          <!-- луна и звёзды -->
+          <g fill="#c9a35a"><path d="M302 560 l2 7 7 2 -7 2 -2 7 -2 -7 -7 -2 7 -2 Z"/><path d="M320 596 l1.3 4.5 4.5 1.3 -4.5 1.3 -1.3 4.5 -1.3 -4.5 -4.5 -1.3 4.5 -1.3 Z"/><path d="M52 560 l1.3 4.5 4.5 1.3 -4.5 1.3 -1.3 4.5 -1.3 -4.5 -4.5 -1.3 4.5 -1.3 Z"/></g>
+
+          <!-- заголовок -->
+          
+          <g id="ticketTitle"></g>
+
+          <!-- шатёр -->
+          <g id="tent" transform="translate(180 430) scale(.8) translate(-180 -443.5)"></g>
+
+          <!-- текст -->
+          <text x="180" y="590" text-anchor="middle" fill="#7c1f2c" font-family="Lora, serif" font-style="italic" font-weight="600" font-size="23">Загадайте желание!</text>
+          <g font-family="Lora, serif" font-size="13.5" fill="#1a1f2e" text-anchor="middle">
+            <text x="180" y="616">Победителя объявим 30 декабря,</text>
+            <text x="180" y="635">а пока верьте в чудеса —</text>
+          </g>
+          <text x="180" y="654" text-anchor="middle" font-family="Lora, serif" font-size="13.5" fill="#1a1f2e">под Новый год они случаются чаще.</text>
+          <text x="180" y="688" text-anchor="middle" fill="#2e5043" font-family="Montserrat, sans-serif" font-weight="700" font-size="6.4" letter-spacing="1.3">PALMIRA ART HOTEL × МОСКОВСКИЙ ТЕАТР МЮЗИКЛА</text>
+        </g>
+      </g>
+
+      <!-- отрывной корешок -->
+      <g id="stub">
+        <g clip-path="url(#stubClip)">
+          <rect width="360" height="180" fill="#7c1f2c"/>
+          <rect x="10" y="10" width="340" height="146" fill="none" stroke="#c9a35a" stroke-width=".9"/>
+          <rect x="14" y="14" width="332" height="138" fill="none" stroke="#c9a35a" stroke-width=".4"/>
+          <g id="stubFans"></g>
+          <text x="182" y="52" text-anchor="middle" fill="#efe3c8" font-family="Montserrat, sans-serif" font-weight="800" font-size="14" letter-spacing="4.5">БИЛЕТ УЧАСТНИКА</text>
+          <text x="180" y="122" text-anchor="middle" font-family="Lora, serif" font-weight="700" fill="#efe3c8" stroke="#c9a35a" stroke-width=".8" paint-order="stroke">
+            <tspan font-size="26" dy="-22" fill="#e2c88e">№</tspan><tspan font-size="64" dy="22" dx="4" id="num">—</tspan></text>
+          <g stroke="#c9a35a" stroke-width=".8"><line x1="132" y1="138" x2="170" y2="138"/><line x1="190" y1="138" x2="228" y2="138"/></g><path d="M180 133.5 L184.5 138 L180 142.5 L175.5 138 Z" fill="#c9a35a"/>
+          <text x="44" y="51" text-anchor="middle" fill="#c9a35a" font-size="12">★</text>
+          <text x="316" y="51" text-anchor="middle" fill="#c9a35a" font-size="12">★</text>
+        </g>
+        <path id="perfLine" d="M16 168 H344" stroke="#efe3c8" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>
+      </g>
+    </svg>
+  </section>
+</main>
+
+<p class="demo" id="demo" hidden>демо-режим: откройте через бота, чтобы зарегистрироваться</p>
+
+<script>
+/* ───── НАСТРОЙКИ ───── */
+const API = "https://byadfhpsrymdbzbkbxqp.supabase.co/functions/v1/palmira-raffle";
+const RULES_URL = "";    // ссылка на правила розыгрыша
+const PRIVACY_URL = "";  // ссылка на согласие на обработку персональных данных
+
+const C = { navy: "#151c2e", burgundy: "#7c1f2c", green: "#2e5043", gold: "#c9a35a", cream: "#efe3c8", cream2: "#e3d3b0" };
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const tg = window.Telegram && window.Telegram.WebApp;
+const initData = (tg && tg.initData) || "";
+const DEMO = !initData;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor(C.navy); tg.setBackgroundColor(C.navy); } catch (e) {} }
+if (DEMO) $("demo").hidden = false;
+
+/* ───── геометрия ар-деко ───── */
+function el(name, attrs, parent) { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function fan(parent, cx, cy, r, a0, a1, n, colors, stroke) {
+  for (let i = 0; i < n; i++) {
+    const s = (a0 + (a1 - a0) * i / n) * Math.PI / 180, e = (a0 + (a1 - a0) * (i + 1) / n) * Math.PI / 180;
+    el("path", { d: `M${cx} ${cy} L${cx + r * Math.cos(s)} ${cy + r * Math.sin(s)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(e)} ${cy + r * Math.sin(e)} Z`,
+      fill: colors[i % colors.length], stroke: stroke || "none", "stroke-width": stroke ? .5 : 0 }, parent);
+  }
+}
+fan($("fanTop"), 180, 190, 122, 180, 360, 16, [C.cream, C.burgundy]);
+fan($("fanL"), 0, 344, 76, 270, 360, 7, [C.burgundy, C.cream], C.gold);
+el("path", { d: "M0 268 A76 76 0 0 1 76 344", fill: "none", stroke: C.gold, "stroke-width": 1 }, $("fanL"));
+el("circle", { cx: 0, cy: 344, r: 16, fill: C.gold }, $("fanL"));
+fan($("fanR"), 360, 344, 76, 180, 270, 7, [C.green, C.cream], C.gold);
+el("path", { d: "M284 344 A76 76 0 0 1 360 268", fill: "none", stroke: C.gold, "stroke-width": 1 }, $("fanR"));
+el("circle", { cx: 360, cy: 344, r: 16, fill: C.gold }, $("fanR"));
+for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; el("line", { x1: 0, y1: 0, x2: 23 * Math.cos(a), y2: 23 * Math.sin(a) }, $("spokes")); el("circle", { cx: 23 * Math.cos(a), cy: 23 * Math.sin(a), r: 2.4, fill: C.gold, stroke: "none" }, $("spokes")); }
+/* веера в углах карточки */
+document.querySelectorAll(".corner").forEach((svg) => { svg.innerHTML = ""; fan(svg, 0, 0, 26, 0, 90, 5, [C.burgundy, C.cream]); el("path", { d: "M26 0 A26 26 0 0 1 0 26", fill: "none", stroke: C.gold, "stroke-width": 1 }, svg); });
+/* ───── ЛЕТТЕРИНГ «Принцесса цирка» ───── */
+let arcN = 0;
+function lettering(g, o) {
+  // o: cx, arcPath (d), s1 (размер дуги), y2, s2 (размер «ЦИРКА»), depth
+  const id = "arc" + (arcN++);
+  const arcEl = el("path", { id, d: o.arc, fill: "none" }, g);
+  const mid = arcEl.getTotalLength() / 2 + o.s1 * .06;
+  const layer = (dx, dy, attrs, word) => {
+    if (word === 1) {
+      const t = el("text", { "font-family": "Lora, serif", "font-weight": 700, "font-size": o.s1, "letter-spacing": o.s1 * .12, "text-anchor": "middle", transform: `translate(${dx} ${dy})`, ...attrs }, g);
+      if (o.y1) { t.setAttribute("x", o.cx + o.s1 * .06); t.setAttribute("y", o.y1); t.textContent = o.w1 || "ПРИНЦЕССА"; }
+      else { const tp = el("textPath", { href: "#" + id, startOffset: mid }, t); tp.textContent = o.w1 || "ПРИНЦЕССА"; }
+    } else {
+      const ls2 = o.ls2 ?? .2;
+      const t = el("text", { x: o.cx, y: o.y2, "font-family": "Lora, serif", "font-weight": 700, "font-size": o.s2, "letter-spacing": o.s2 * ls2, "text-anchor": "middle", transform: `translate(${dx + o.s2 * ls2 / 2} ${dy})`, ...attrs }, g);
+      t.textContent = o.w2 || "ЦИРКА";
+    }
+  };
+  for (const w of [1, 2]) {
+    for (let i = o.depth; i > 0; i--) layer(i * .9, i * .9, { fill: C.navy }, w);                  // объём
+    layer(0, 0, { fill: C.burgundy, stroke: C.gold, "stroke-width": o.stroke, "paint-order": "stroke", "stroke-linejoin": "round" }, w); // золотой контур
+    layer(0, 0, { fill: C.burgundy }, w);
+    layer(-.6, -.6, { fill: "none", stroke: C.cream, "stroke-width": .5, opacity: .55 }, w);       // блик
+  }
+  // звёзды по бокам «ЦИРКА»
+  const half = o.half || o.s2 * 2.6;
+  if (!o.noStars) [-1, 1].forEach((k) => { const t = el("text", { x: o.cx + k * half, y: o.y2 - o.s2 * .3, "text-anchor": "middle", fill: C.gold, "font-size": o.s2 * .38 }, g); t.textContent = "★"; });
+}
+lettering($("heroTitle"), { cx: 180, arc: "M106 196 A78 54 0 0 1 254 196", w1: "НОВОГОДНИЙ", s1: 17, w2: "РОЗЫГРЫШ", y2: 228, s2: 21.5, ls2: .05, noStars: true, depth: 2, stroke: 2.2 });
+lettering($("ticketTitle"), { cx: 180, arc: "M62 300 A118 84 0 0 1 298 300", y1: 250, s1: 33, y2: 314, s2: 46, depth: 4, stroke: 3.2 });
+
+/* ───── ШАТЁР ───── */
+(function tent(g) {
+  const cx = 180, apex = 400, base = 472, L = 88, R = 272;
+  const defs = el("defs", {}, g);
+  const cp = el("clipPath", { id: "roofClip" }, defs);
+  const roof = `M${cx} ${apex} Q${cx - 34} ${apex + 50} ${L} ${base} H${R} Q${cx + 34} ${apex + 50} ${cx} ${apex} Z`;
+  el("path", { d: roof }, cp);
+  // флагшток и флаг
+  el("line", { x1: cx, y1: apex + 2, x2: cx, y2: apex - 40, stroke: C.gold, "stroke-width": 2.6 }, g);
+  el("circle", { cx, cy: apex - 43, r: 5, fill: C.gold }, g);
+  el("path", { d: `M${cx + 1} ${apex - 37} C${cx + 14} ${apex - 42} ${cx + 22} ${apex - 30} ${cx + 38} ${apex - 34} C${cx + 30} ${apex - 26} ${cx + 22} ${apex - 22} ${cx + 1} ${apex - 23} Z`, fill: C.burgundy, stroke: C.gold, "stroke-width": .8 }, g);
+  el("rect", { x: cx - 4, y: apex - 3, width: 8, height: 4, fill: C.gold }, g);
+  // купол в полоску
+  const rg = el("g", { "clip-path": "url(#roofClip)" }, g);
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const x0 = L - 10 + (R - L + 20) * i / n, x1 = L - 10 + (R - L + 20) * (i + 1) / n;
+    el("path", { d: `M${cx} ${apex} L${x0} ${base + 2} L${x1} ${base + 2} Z`, fill: i % 2 ? C.cream : C.burgundy, stroke: C.gold, "stroke-width": .6 }, rg);
+  }
+  el("path", { d: roof, fill: "none", stroke: C.gold, "stroke-width": 1.4 }, g);
+  // золотой пояс
+  el("rect", { x: L - 2, y: base, width: R - L + 4, height: 5, fill: C.gold }, g);
+  // фестоны
+  const k = 5, w = (R - L) / k, top = base + 5;
+  for (let i = 0; i < k; i++) {
+    const x0 = L + i * w, x1 = x0 + w, xm = (x0 + x1) / 2, mid = i === 2;
+    const bottom = mid ? top + 46 : top + 34;
+    const d = mid
+      ? `M${x0} ${top} H${x1} V${top + 14} Q${x1} ${top + 30} ${xm} ${bottom} Q${x0} ${top + 30} ${x0} ${top + 14} Z`
+      : `M${x0} ${top} H${x1} V${top + 14} Q${x1} ${bottom} ${xm} ${bottom} Q${x0} ${bottom} ${x0} ${top + 14} Z`;
+    el("path", { d, fill: C.navy, stroke: C.gold, "stroke-width": 1.1 }, g);
+  }
+  // золотая звезда в центре
+  el("path", { d: `M${cx} ${top + 8} L${cx + 6} ${top + 22} L${cx} ${top + 36} L${cx - 6} ${top + 22} Z`, fill: C.gold }, g);
+  // шары
+  for (let i = 1; i < k; i++) {
+    const x = L + i * w;
+    el("line", { x1: x, y1: top + 14, x2: x, y2: top + 36, stroke: C.gold, "stroke-width": .8 }, g);
+    el("circle", { cx: x, cy: top + 41, r: 5, fill: C.gold }, g);
+  }
+  el("line", { x1: L, y1: top + 14, x2: L, y2: top + 30, stroke: C.gold, "stroke-width": .8 }, g);
+  el("circle", { cx: L, cy: top + 34, r: 4, fill: C.gold }, g);
+  el("line", { x1: R, y1: top + 14, x2: R, y2: top + 30, stroke: C.gold, "stroke-width": .8 }, g);
+  el("circle", { cx: R, cy: top + 34, r: 4, fill: C.gold }, g);
+  el("line", { x1: cx, y1: top + 46, x2: cx, y2: top + 52, stroke: C.gold, "stroke-width": .8 }, g);
+  el("circle", { cx, cy: top + 55, r: 3, fill: C.gold }, g);
+})($("tent"));
+
+/* ───── форма билета с перфорацией ───── */
+(function ticketShape() {
+  const P = 170, r = 14, R = 10, zz = [];
+  for (let x = r; x <= 360 - r; x += 6) zz.push([x, P + ((x / 6) % 2 ? 1.6 : -1.6)]);
+  const zzStub = zz.map(([x, y]) => `L${x} ${y}`).reverse().join(" ");
+  const zzMain = zz.map(([x, y]) => `L${x} ${y}`).join(" ");
+  $("stubPath").setAttribute("d", `M${R} 0 H${360 - R} A${R} ${R} 0 0 1 360 ${R} V${P - r} A${r} ${r} 0 0 0 ${360 - r} ${P} ${zzStub} A${r} ${r} 0 0 0 0 ${P - r} V${R} A${R} ${R} 0 0 1 ${R} 0 Z`);
+  $("mainPath").setAttribute("d", `M${r} ${P} ${zzMain} L${360 - r} ${P} A${r} ${r} 0 0 0 360 ${P + r} V${720 - R} A${R} ${R} 0 0 1 ${360 - R} 720 H${R} A${R} ${R} 0 0 1 0 ${720 - R} V${P + r} A${r} ${r} 0 0 0 ${r} ${P} Z`);
+  fan($("tRays"), 180, 444, 700, 0, 360, 44, [C.cream, C.cream2]);
+  for (let x = 34; x <= 326; x += 22) el("text", { x, y: 186 }, $("perfStarsV")).textContent = "★";
+  // веера в углах корешка
+  [[14, 14, 0], [346, 14, 90], [346, 152, 180], [14, 152, 270]].forEach(([x, y, a]) => fan($("stubFans"), x, y, 22, a, a + 90, 4, [C.cream, "#962a37"], C.gold));
+})();
+
+/* ───── согласие ───── */
+(function () {
+  const rules = RULES_URL ? `<a href="${RULES_URL}" target="_blank">правилами розыгрыша</a>` : "правилами розыгрыша";
+  const privacy = PRIVACY_URL ? `<a href="${PRIVACY_URL}" target="_blank">обработку персональных данных</a>` : "обработку персональных данных";
+  $("consentText").innerHTML = `Я соглашаюсь с ${rules} и даю согласие на ${privacy} — имени и телефона.`;
+})();
+
+const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+if (tgUser && tgUser.first_name) $("name").value = tgUser.first_name;
+if (tg && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") && tg.requestContact) {
+  $("tgPhone").hidden = false;
+  $("tgPhone").onclick = () => tg.requestContact((ok, res) => {
+    const p = ok && res && res.responseUnsafe && res.responseUnsafe.contact && res.responseUnsafe.contact.phone_number;
+    if (p) $("phone").value = p.startsWith("+") ? p : "+" + p;
+  });
+}
+
+/* ───── снег ───── */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function snow() {
+  const c = $("snow"), ctx = c.getContext("2d"); let W, H, flakes = [];
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  function mk(any) { const r = Math.random() * 2.4 + .7; return { x: Math.random() * W, y: any ? Math.random() * H : -8, r, v: r * .32 + .22, s: Math.random() * 6.28, a: Math.random() * .45 + .4, gold: Math.random() < .06 }; }
+  function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); flakes = Array.from({ length: Math.round(W * H / 8500) }, () => mk(true)); }
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.v; f.s += .012; f.x += Math.sin(f.s) * .32; if (f.y > H + 8) Object.assign(f, mk(false));
+      ctx.fillStyle = f.gold ? `rgba(226,200,142,${f.a})` : `rgba(246,238,222,${f.a})`;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(tick);
+  }
+  size(); addEventListener("resize", size); tick();
+})();
+
+/* ───── конфетти ───── */
+function confetti() {
+  if (reduce) return;
+  const c = $("confetti"), ctx = c.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = [C.gold, "#e2c88e", C.burgundy, C.green, C.cream];
+  const ps = Array.from({ length: 150 }, () => ({ x: W / 2, y: H * .3, vx: (Math.random() - .5) * 12, vy: Math.random() * -12 - 3, w: Math.random() * 7 + 4, h: Math.random() * 3 + 3, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, c: cols[(Math.random() * cols.length) | 0], star: Math.random() < .3 }));
+  let t = 0;
+  (function f() {
+    ctx.clearRect(0, 0, W, H); t++;
+    for (const p of ps) { p.vy += .3; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; if (p.star) { ctx.font = "15px serif"; ctx.fillText("★", -6, 5); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }
+    if (t < 210) requestAnimationFrame(f); else ctx.clearRect(0, 0, W, H);
+  })();
+}
+
+/* ───── показ билета ───── */
+function showTicket(number, name) {
+  $("formScreen").style.display = "none"; $("ticketScreen").style.display = "flex"; scrollTo(0, 0);
+    const n = $("num"), digits = String(number).length, start = performance.now() + 700, dur = reduce ? 0 : 1500;
+  (function roll(now) {
+    if (now < start) return requestAnimationFrame(roll);
+    if (now - start < dur) { n.textContent = String(Math.floor(Math.random() * Math.pow(10, digits))).padStart(digits, "0"); requestAnimationFrame(roll); }
+    else {
+      n.textContent = number;
+      setTimeout(() => { $("stub").classList.add("torn"); tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("medium"); }, 350);
+      setTimeout(() => { confetti(); tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); }, 900);
+    }
+  })(performance.now());
+}
+
+async function call(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Ошибка соединения");
+  return j;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const name = $("name").value.trim(), phone = $("phone").value.trim(), digits = phone.replace(/\D/g, "");
+  const err = (t) => { $("error").textContent = t; tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("error"); };
+  if (!name) return err("Напишите, пожалуйста, ваше имя");
+  if (digits.length < 10 || digits.length > 15) return err("Проверьте номер телефона");
+  if (!$("consent").checked) return err("Нужно согласие с правилами, чтобы участвовать");
+  $("error").textContent = "";
+  if (DEMO) return showTicket(27, name);
+  const btn = $("submit"); btn.disabled = true; btn.textContent = "Печатаем билет…";
+  try { const res = await call("/register", { initData, name, phone, consent: true }); showTicket(res.number, res.name || name); }
+  catch (ex) { err(ex.message); btn.disabled = false; btn.textContent = "Получить билет"; }
+});
+
+if (!DEMO) call("/status", { initData }).then((r) => { if (r.number) showTicket(r.number, r.name); }).catch(() => {});
+</script>
+</body>
+</html>
