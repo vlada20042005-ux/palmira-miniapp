@@ -128,6 +128,25 @@
   #stub.torn #perfLine { opacity: 0; }
   .demo { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; z-index: 10; font-size: 10px; color: rgba(239,227,200,.45); }
 
+
+  /* ───── ЭКРАН РОЗЫГРЫША ───── */
+  #drawScreen { display: none; min-height: 100vh; flex-direction: column; align-items: center; padding: 22px 16px 34px; text-align: center; }
+  .d-kicker { font: 600 9.5px "Lora", Georgia, serif; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); line-height: 1.7; }
+  .d-title { margin-top: 10px; font: italic 600 34px/1.1 "Lora", serif; color: var(--gold-2); }
+  .d-sub { margin-top: 6px; font: 400 14px/1.45 "Lora", serif; color: rgba(239,227,200,.8); text-wrap: balance; }
+  .wheel-wrap { position: relative; width: min(88vw, 340px); margin: 22px auto 0; }
+  .wheel { display: block; width: 100%; height: auto; overflow: visible; }
+  .bulb { transition: opacity .25s; }
+  .d-status { margin-top: 22px; min-height: 92px; }
+  .d-label { font: 700 10px "Lora", Georgia, serif; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+  .d-count { margin-top: 8px; font: 600 40px/1 "Lora", serif; color: var(--cream); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .d-count small { font-size: 13px; letter-spacing: .2em; color: rgba(239,227,200,.55); }
+  .d-msg { margin-top: 10px; font: italic 500 16px/1.45 "Lora", serif; color: var(--cream); text-wrap: balance; }
+  .d-win { font: italic 600 30px/1.2 "Lora", serif; color: var(--gold-2); animation: pop .7s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .d-me { display: inline-block; margin-top: 18px; padding: 8px 18px; border: 1px solid rgba(201,163,90,.55); font: 600 11px "Lora", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-2); }
+  .d-me:empty { display: none; }
+
   @media (prefers-reduced-motion: reduce) { .ticket { animation: none; } #stub { transition: none; } }
 </style>
 </head>
@@ -290,6 +309,27 @@
         <path id="perfLine" d="M16 168 H344" stroke="#efe3c8" stroke-width="1.2" stroke-dasharray="2 4" opacity=".8"/>
       </g>
     </svg>
+  </section>
+
+  <section id="drawScreen">
+    <p class="d-kicker">Palmira Art Hotel ×<br>Московский театр мюзикла</p>
+    <h1 class="d-title">Розыгрыш</h1>
+    <p class="d-sub">два билета на мюзикл «Принцесса цирка»</p>
+    <div class="wheel-wrap">
+      <svg class="wheel" viewBox="-8 -8 376 390" aria-hidden="true">
+        <g id="wheelSpin"><g id="wheelSegs"></g></g>
+        <g id="wheelBulbs"></g>
+        <circle cx="180" cy="180" r="84" fill="#151c2e" stroke="#c9a35a" stroke-width="3"/>
+        <circle cx="180" cy="180" r="76" fill="none" stroke="#c9a35a" stroke-width=".8"/>
+        <circle cx="180" cy="180" r="72" fill="none" stroke="#c9a35a" stroke-width=".5" stroke-dasharray="1.5 3.5"/>
+        <text x="180" y="140" text-anchor="middle" font-size="9" letter-spacing="3" fill="#c9a35a" font-weight="700">НОМЕР</text>
+        <text x="180" y="205" text-anchor="middle" font-family="Lora, Georgia, serif" font-weight="600" fill="#e2c88e"><tspan font-size="22" dy="-18" id="wNo">№</tspan><tspan font-size="58" dy="18" dx="3" id="wNum">?</tspan></text>
+        <text x="180" y="236" text-anchor="middle" font-size="11" fill="#c9a35a">✦</text>
+        <g id="wheelPointer"></g>
+      </svg>
+    </div>
+    <div class="d-status" id="dStatus"></div>
+    <p class="d-me" id="dMe"></p>
   </section>
 </main>
 
@@ -541,6 +581,137 @@ function showTicket(number, name) {
   })(performance.now());
 }
 
+
+/* ───── ЭКРАН РОЗЫГРЫША (рулетка) ───── */
+const DRAW_AT = Date.parse("2026-12-30T12:00:00+03:00"); // запасное время, если сервер не ответил
+const startParam = (() => { try { return new URLSearchParams(initData).get("start_param") || ""; } catch (e) { return ""; } })();
+const WANT_DRAW = startParam === "draw" || new URLSearchParams(location.search).get("view") === "draw";
+
+(function buildWheel() {
+  const segs = $("wheelSegs"), N = 16, R = 160, r0 = 86;
+  const cols = [C.burgundy, C.cream, C.green, C.cream];
+  for (let i = 0; i < N; i++) {
+    const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2;
+    const p = (a, rr) => `${180 + rr * Math.cos(a)} ${180 + rr * Math.sin(a)}`;
+    el("path", { d: `M${p(a0, r0)} L${p(a0, R)} A${R} ${R} 0 0 1 ${p(a1, R)} L${p(a1, r0)} A${r0} ${r0} 0 0 0 ${p(a0, r0)} Z`, fill: cols[i % 4], stroke: C.gold, "stroke-width": "1" }, segs);
+    const am = (a0 + a1) / 2, light = cols[i % 4] === C.cream;
+    const t = el("text", { x: 180 + 128 * Math.cos(am), y: 180 + 128 * Math.sin(am) + 5, "text-anchor": "middle", "font-size": "14", fill: light ? C.burgundy : C.gold, transform: `rotate(${am * 180 / Math.PI + 90} ${180 + 128 * Math.cos(am)} ${180 + 128 * Math.sin(am)})` }, segs);
+    t.textContent = "★";
+    const d = el("circle", { cx: 180 + 104 * Math.cos(am), cy: 180 + 104 * Math.sin(am), r: 2.2, fill: light ? C.green : C.cream, opacity: ".8" }, segs);
+  }
+  el("circle", { cx: 180, cy: 180, r: R, fill: "none", stroke: C.gold, "stroke-width": "4" }, segs);
+  el("circle", { cx: 180, cy: 180, r: R + 14, fill: "none", stroke: C.burgundy, "stroke-width": "22" }, $("wheelBulbs"));
+  el("circle", { cx: 180, cy: 180, r: R + 25, fill: "none", stroke: C.gold, "stroke-width": "1.5" }, $("wheelBulbs"));
+  el("circle", { cx: 180, cy: 180, r: R + 3, fill: "none", stroke: C.gold, "stroke-width": "1" }, $("wheelBulbs"));
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * 2 * Math.PI;
+    el("circle", { class: "bulb", cx: 180 + (R + 14) * Math.cos(a), cy: 180 + (R + 14) * Math.sin(a), r: 4, fill: "#fff3d0", "data-i": i }, $("wheelBulbs"));
+  }
+  // указатель-флажок сверху
+  const pg = $("wheelPointer");
+  el("path", { d: "M166 0 H194 V14 L180 34 L166 14 Z", fill: C.gold, stroke: C.navy, "stroke-width": "1.5" }, pg);
+  el("path", { d: "M180 6 L184 14 L180 22 L176 14 Z", fill: C.burgundy }, pg);
+  // подставка
+  el("path", { d: "M150 352 L210 352 L222 376 L138 376 Z", fill: C.burgundy, stroke: C.gold, "stroke-width": "1.5" }, $("wheelBulbs"));
+  el("line", { x1: 144, y1: 364, x2: 216, y2: 364, stroke: C.gold, "stroke-width": ".8" }, $("wheelBulbs"));
+})();
+
+let bulbMode = "idle";
+let bulbTimer = null;
+function setBulbs(mode) {
+  bulbMode = mode;
+  clearInterval(bulbTimer);
+  const bs = [...document.querySelectorAll(".bulb")]; let k = 0;
+  bulbTimer = setInterval(() => { k++; bs.forEach((b, i) => b.setAttribute("opacity", (mode === "fast" ? (i + k) % 3 === 0 : mode === "win" ? k % 2 === 0 : (i + k) % 2 === 0) ? "1" : ".25")); }, mode === "fast" ? 90 : mode === "win" ? 260 : 480);
+}
+
+setBulbs("idle");
+let angle = 0, speed = .12, spinning = false, wheelMax = 99;
+function setAngle() { $("wheelSpin").setAttribute("transform", `rotate(${angle} 180 180)`); }
+(function idle() { if (!spinning) { angle += reduce ? 0 : speed; setAngle(); } requestAnimationFrame(idle); })();
+
+function rndNum() { return 1 + Math.floor(Math.random() * Math.max(1, wheelMax)); }
+
+// быстрое вращение, пока ждём результат
+let waitRaf = 0;
+function spinWait() {
+  spinning = true; setBulbs("fast");
+  let last = performance.now(), flip = 0;
+  (function f(now) {
+    const dt = now - last; last = now; angle += dt * .9; setAngle();
+    flip += dt; if (flip > 70) { flip = 0; $("wNum").textContent = rndNum(); }
+    waitRaf = requestAnimationFrame(f);
+  })(last);
+}
+
+// замедление и остановка на номере победителя
+function spinTo(number, onDone) {
+  cancelAnimationFrame(waitRaf); spinning = true; setBulbs("fast");
+  const dur = reduce ? 10 : 7000, a0 = angle, total = 360 * 5 + Math.random() * 360, t0 = performance.now();
+  let lastFlip = 0, lastTick = 0;
+  (function f(now) {
+    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3);
+    angle = a0 + total * e; setAngle();
+    const gap = 50 + 450 * Math.pow(t, 2.2); // цифры мелькают всё медленнее
+    if (now - lastFlip > gap && t < .97) { lastFlip = now; $("wNum").textContent = rndNum(); if (now - lastTick > 120) { lastTick = now; tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } }
+    if (t < 1) return requestAnimationFrame(f);
+    $("wNum").textContent = number; spinning = false; speed = .05; setBulbs("win"); onDone && onDone();
+  })(t0);
+}
+
+let drawState = { winner: null, me: null, drawAt: DRAW_AT, skew: 0 };
+const two = (n) => String(n).padStart(2, "0");
+function renderCountdown() {
+  const left = drawState.drawAt - (Date.now() + drawState.skew);
+  if (left <= 0) return false;
+  const h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, s = Math.floor(left / 1000) % 60;
+  const days = Math.floor(h / 24);
+  $("dStatus").innerHTML = `<p class="d-label">До розыгрыша</p><p class="d-count">${days ? days + "<small> дн </small>" : ""}${two(h % 24)}:${two(m)}:${two(s)}</p><p class="d-msg">Рулетка закрутится 30 декабря ровно в 12:00</p>`;
+  return true;
+}
+function showWinner(nums) {
+  const n = nums[0];
+  const mine = drawState.me && nums.includes(drawState.me);
+  $("dStatus").innerHTML = `<p class="d-label">Победитель</p><p class="d-win">№${nums.join(", №")}</p>` +
+    (mine ? `<p class="d-msg">Это вы! ✨ Загляните в сообщения от бота — там поздравление</p>`
+          : drawState.me ? `<p class="d-msg">Поздравляем победителя! Спасибо, что были с нами в этом году ✨</p>`
+          : `<p class="d-msg">Розыгрыш завершён — поздравляем победителя! Спасибо, что были с нами ✨</p>`);
+  confetti(); tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
+}
+
+async function fetchDraw() {
+  if (DEMO) return drawState;
+  const r = await call("/draw-info", { initData });
+  drawState.winner = r.winner && r.winner.length ? r.winner : null;
+  drawState.me = r.me || null;
+  if (r.drawAt) drawState.drawAt = Date.parse(r.drawAt);
+  if (r.now) drawState.skew = Date.parse(r.now) - Date.now();
+  if (r.total) wheelMax = r.total;
+  return drawState;
+}
+
+async function openDraw() {
+  $("formScreen").style.display = "none"; $("ticketScreen").style.display = "none"; $("drawScreen").style.display = "flex"; scrollTo(0, 0);
+  if (DEMO) { drawState.drawAt = Date.now() + 6000; drawState.me = 27; wheelMax = 120; }
+  else { try { await fetchDraw(); } catch (e) {} }
+  $("dMe").textContent = drawState.me ? `Ваш номер — №${drawState.me}` : "";
+  if (drawState.winner) { spinTo(drawState.winner[0], () => showWinner(drawState.winner)); return; }
+  // обратный отсчёт
+  const timer = setInterval(async () => {
+    if (renderCountdown()) return;
+    clearInterval(timer);
+    $("dStatus").innerHTML = `<p class="d-label">Крутим барабан…</p><p class="d-msg">Выбираем победителя</p>`;
+    spinWait();
+    if (DEMO) return setTimeout(() => spinTo(27, () => showWinner([27])), 2500);
+    // ждём, пока бот проведёт розыгрыш (обычно несколько секунд)
+    const poll = setInterval(async () => {
+      try { await fetchDraw(); } catch (e) { return; }
+      if (drawState.winner) { clearInterval(poll); spinTo(drawState.winner[0], () => showWinner(drawState.winner)); }
+    }, 3000);
+  }, 250);
+  renderCountdown();
+}
+
 async function call(path, body) {
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
   let r;
@@ -566,7 +737,13 @@ $("form").addEventListener("submit", async (e) => {
   catch (ex) { err(ex.message); btn.disabled = false; btn.textContent = "Получить билет"; }
 });
 
-if (!DEMO) call("/status", { initData }).then((r) => { if (r.number) showTicket(r.number, r.name); }).catch(() => {});
+if (WANT_DRAW) openDraw();
+else if (!DEMO) {
+  // после розыгрыша любое открытие приложения ведёт сразу к итогам
+  call("/draw-info", { initData })
+    .then((d) => { if (d.winner && d.winner.length) return openDraw(); return call("/status", { initData }).then((r) => { if (r.number) showTicket(r.number, r.name); }); })
+    .catch(() => {});
+}
 </script>
 </body>
 </html>
